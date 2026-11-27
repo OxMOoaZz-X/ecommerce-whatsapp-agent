@@ -1,3 +1,5 @@
+import time
+from google.genai import errors
 import os
 from dotenv import load_dotenv
 from google import genai
@@ -131,11 +133,30 @@ def create_chat(customer_id: str):
         ),
     )
 
+def send_message(chat, text: str, retries: int = 3) -> str:
+    """Send a customer message to the chat, retrying on temporary overload.
 
+    Returns the agent's reply, or a polite fallback message if Gemini is
+    overloaded or the daily quota is used up.
+    """
+    for attempt in range(retries):
+        try:
+            return chat.send_message(text).text
+        except errors.ServerError:
+            time.sleep(2**attempt)  # wait 1s, 2s, 4s
+        except errors.ClientError as e:
+            if e.code == 429:
+                break  # quota exhausted: retrying will not help
+            raise
+    return (
+        "عذراً، النظام مشغول حالياً. حاول مرة أخرى بعد قليل.\n"
+        "Sorry, the system is busy right now. Please try again shortly."
+    )
 if __name__ == "__main__":
     chat = create_chat("test-user")
     message = (
+    
         "مساء الخير، شوفلي الكيبورد الميكانيكال والماوس الجيمينج متاحين ولا لأ؟ "
         "وضيفلي واحد من كل نوع للسلة، واعملي تشيك أوت لعنواني في القاهرة - المعادي."
     )
-    print(chat.send_message(message).text)
+    print(send_message(chat, message))
