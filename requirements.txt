@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sqlalchemy
+requests
+python-dotenv
+google-genai
+neonize
+arabic-reshaper
+python-bidi
