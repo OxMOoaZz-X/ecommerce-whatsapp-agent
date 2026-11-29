@@ -1,7 +1,12 @@
+import logging
+import time
+
 import arabic_reshaper
 from bidi.algorithm import get_display
 
 from agent import create_chat, send_message
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s: %(message)s")
 
 
 def show(text: str) -> str:
@@ -21,4 +26,6 @@ while True:
         break
     if not text:
         continue
-    print("Agent:", show(send_message(chat, text)))
+    start = time.perf_counter()
+    reply = send_message(chat, text)
+    print(f"Agent ({time.perf_counter() - start:.1f}s):", show(reply))

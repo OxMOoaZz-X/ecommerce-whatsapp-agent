@@ -50,9 +50,10 @@ ecommerce-whatsapp-agent/
    ```
    ```
    GEMINI_API_KEY=your_api_key_here
-   GEMINI_MODEL=gemini-3.8-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    ```
    Model names change over time; check Google AI Studio for a model your key can use.
+   During development `gemini-3.8-flash` was slow and returned timeouts at times, so `gemini-3.5-flash-lite` is used by default.
 4. Create the database with sample products:
    ```powershell
    python backend\seed_data.py
